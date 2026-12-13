@@ -98,13 +98,13 @@
       area.innerHTML = '<span class="who">' + esc(state.user.email || state.user.displayName || 'داخل') +
         '</span><button class="btn ghost sm" id="btn-logout">خروج</button>';
       $('login-card').hidden = true;
-      $('compose-hint').textContent = 'المنشور بيتحفظ في طابور «جاهز للنشر» والتنفيذ الفعلي بيتم من فريق إتقان.';
+      $('compose-hint').textContent = 'الزرار بيحفظ المنشور في الطابور وبيجهّز طلب لإنستنكت بالنص والصورة والصفحات.';
       $('btn-logout').onclick = function () { state.auth.signOut(); };
     } else {
       area.innerHTML = '<button class="btn ghost" id="btn-login">تسجيل الدخول</button>';
       $('btn-login').onclick = function () { $('login-card').hidden = false; $('li-email').focus(); };
       $('login-card').hidden = false;
-      $('compose-hint').textContent = 'سجّل الدخول الأول عشان «انشر» يحفظ المنشور في طابور «جاهز للنشر».';
+      $('compose-hint').textContent = 'بدون تسجيل دخول: المنشور بيتحفظ على جهازك وبيتجهّز طلب لإنستنكت. سجّل الدخول لو عايزه يتحفظ في الطابور على السحابة.';
     }
   }
 
@@ -133,8 +133,7 @@
     state.auth.onAuthStateChanged(function (u) {
       state.user = u || null;
       renderAuth();
-      $('btn-publish').disabled = !u;
-      $('btn-draft').disabled = !u;
+
       if (u) { loginError(''); $('li-pass').value = ''; }
       loadQueue();
     });
@@ -444,22 +443,54 @@
     };
   }
 
+  function nameOf(id) {
+    var a = ACCOUNTS.filter(function (x) { return x.id === id; })[0];
+    return a ? a.name : id;
+  }
+
+  function handoffText(post) {
+    var lines = ['طلب نشر من مركز النشر'];
+    lines.push('الصفحات: ' + (post.targets || []).map(nameOf).join(' · '));
+    if (post.ytTitle) lines.push('عنوان يوتيوب: ' + post.ytTitle);
+    lines.push('', post.text);
+    if (post.link) lines.push('', post.link);
+    if (post.media) lines.push('', post.mediaType === 'image' ? '[معاه صورة — محفوظة في اللوحة]' : '[فيديو] ' + post.media);
+    if (post.ytDesc) lines.push('', 'وصف يوتيوب: ' + post.ytDesc);
+    return lines.join('\n');
+  }
+
+  function handoff(post, savedInCloud) {
+    var msg = handoffText(post);
+    var after = function (how) {
+      var base = savedInCloud ? 'اتحفظ في الطابور' : 'اتحفظ على الجهاز';
+      if (how === 'shared') toast(base + ' — كمّل إرسال الرسالة لإنستنكت');
+      else toast(base + ' — الطلب اتنسخ، ابعته لإنستنكت في المحادثة');
+    };
+    if (navigator.share) {
+      navigator.share({ title: 'طلب نشر — مركز النشر', text: msg })
+        .then(function () { after('shared'); })
+        .catch(function () { copyText(msg); after('copied'); });
+    } else {
+      copyText(msg);
+      after('copied');
+    }
+  }
+
   function submit(status) {
     var post = collectPost(status);
     if (!post) return;
-    if (state.mode === 'local' || !state.db) {
+    if (state.mode === 'local' || !state.db || !state.user) {
       post.id = 'l' + Date.now();
       state.local.unshift(post);
       saveLocal();
       clearComposer();
-      toast('اتحفظ محليًا (وضع بدون اتصال)');
+      handoff(post, false);
       return;
     }
-    if (!state.user) { toast('سجّل الدخول الأول'); return; }
     var btn = $('btn-publish'); btn.disabled = true;
     state.db.collection(COLL).add(post).then(function () {
       clearComposer();
-      toast(status === 'draft' ? 'اتحفظت كمسودة' : 'المنشور دخل الطابور — جاهز للنشر');
+      handoff(post, true);
     }).catch(function (e) {
       console.warn(e);
       toast('فشل الحفظ: ' + (e.code || e.message));
@@ -519,8 +550,9 @@
       copyText(JSON.stringify(rows, null, 2));
     };
 
-    if (state.mode === 'local') { $('btn-publish').disabled = false; $('btn-draft').disabled = false; loadLocal(); }
-    else { $('btn-publish').disabled = true; $('btn-draft').disabled = true; }
+    $('btn-publish').disabled = false;
+    $('btn-draft').disabled = false;
+    if (state.mode === 'local') loadLocal();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

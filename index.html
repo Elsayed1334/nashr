@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3b5b">
+<title>مركز النشر | شبكة إتقان</title>
+<meta name="description" content="مركز النشر — لوحة واحدة لتجهيز منشور وإرساله لصفحات شبكة إتقان على فيسبوك وانستجرام وتيك توك وإكس ويوتيوب، مع طابور «جاهز للنشر».">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b5b'/%3E%3Cpath d='M20 44V20h6l12 16V20h6v24h-6L26 28v16z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">ن</div>
+      <div class="brand-txt">
+        <h1>مركز النشر</h1>
+        <span>لوحة واحدة لكل صفحات شبكة إتقان</span>
+      </div>
+    </div>
+    <div class="auth" id="auth-area">
+      <button class="btn ghost" id="btn-login">تسجيل الدخول</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <nav class="xnet" aria-label="مواقع شبكة إتقان">
+      <b>مواقع شبكة إتقان</b>
+      <a href="https://itqan-ifrs.com/">IFRS</a>
+      <a href="https://elsayed1334.github.io/zomala/">SOCPA</a>
+      <a href="https://elsayed1334.github.io/itqan-quiz/">كويز</a>
+      <a href="#" class="cur" aria-current="page">نشر</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="notice" id="login-card" hidden>
+    <div class="notice-txt">
+      <strong>ادخل بحساب إتقان</strong>
+      <span>نفس حسابك على مواقع الشبكة. المنشورات بتتحفظ في Firestore وتظهر في طابور «جاهز للنشر».</span>
+    </div>
+    <div class="login-form">
+      <input type="email" id="li-email" placeholder="البريد الإلكتروني" autocomplete="username" dir="ltr">
+      <input type="password" id="li-pass" placeholder="كلمة المرور" autocomplete="current-password" dir="ltr">
+      <button class="btn" id="btn-email-login">دخول</button>
+      <button class="btn ghost" id="btn-google-login">دخول بجوجل</button>
+    </div>
+    <p class="login-err" id="login-err" hidden></p>
+  </section>
+
+  <section class="layout">
+
+    <div class="card composer">
+      <div class="card-head">
+        <h2>المنشور</h2>
+        <div class="counter" id="counter">0</div>
+      </div>
+
+      <label class="field">
+        <span>نص المنشور</span>
+        <textarea id="post-text" rows="8" placeholder="اكتب المنشور هنا… خلي أول سطر هو الجاذب، وحط اللينك في الآخر."></textarea>
+      </label>
+
+      <div class="row2">
+        <label class="field">
+          <span>لينك (اختياري)</span>
+          <input type="url" id="post-link" placeholder="https://itqan-ifrs.com/" dir="ltr">
+        </label>
+        <label class="field">
+          <span>صورة أو فيديو (اختياري)</span>
+          <div class="media-row">
+            <input type="file" id="post-media-file" accept="image/*" hidden>
+            <button class="btn ghost sm" id="btn-pick-media">اختر صورة</button>
+            <input type="url" id="post-media-url" placeholder="أو لينك صورة/فيديو" dir="ltr">
+          </div>
+        </label>
+      </div>
+
+      <div class="media-preview" id="media-preview" hidden>
+        <img id="media-img" alt="معاينة الصورة" hidden>
+        <div class="media-meta" id="media-meta"></div>
+        <button class="btn ghost xs" id="btn-clear-media">إزالة</button>
+      </div>
+
+      <details class="yt-box">
+        <summary>عنوان ووصف يوتيوب (لو اخترت يوتيوب)</summary>
+        <label class="field"><span>العنوان</span><input id="yt-title" maxlength="100" placeholder="تدبر سورة البقرة — الحلقة ٤٥"></label>
+        <label class="field"><span>الوصف</span><textarea id="yt-desc" rows="3" placeholder="وصف مختصر + اللينك"></textarea></label>
+      </details>
+
+      <div class="targets-head">
+        <h3>الصفحات</h3>
+        <div class="targets-actions">
+          <button class="btn ghost xs" id="btn-all">تحديد الكل</button>
+          <button class="btn ghost xs" id="btn-none">إلغاء التحديد</button>
+        </div>
+      </div>
+      <div class="targets" id="targets"></div>
+
+      <div class="compose-actions">
+        <button class="btn primary" id="btn-publish">انشر</button>
+        <button class="btn ghost" id="btn-draft">حفظ كمسودة</button>
+        <span class="hint" id="compose-hint">المنشور بيتحفظ في طابور «جاهز للنشر» والتنفيذ الفعلي بيتم من فريق إتقان.</span>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card preview">
+        <div class="card-head">
+          <h2>معاينة</h2>
+          <div class="tabs" id="preview-tabs"></div>
+        </div>
+        <div class="preview-body" id="preview-body"></div>
+      </div>
+    </aside>
+
+  </section>
+
+  <section class="card queue">
+    <div class="card-head">
+      <h2>جاهز للنشر <span class="badge" id="queue-count">0</span></h2>
+      <div class="queue-actions">
+        <button class="btn ghost xs" id="btn-refresh">تحديث</button>
+        <button class="btn ghost xs" id="btn-copy-json">نسخ الطابور JSON</button>
+      </div>
+    </div>
+    <div class="queue-list" id="queue-list"></div>
+  </section>
+
+  <section class="card api">
+    <div class="card-head"><h2>حالة النشر التلقائي لكل منصة</h2></div>
+    <p class="api-intro">النشر المباشر من اللوحة على أي منصة محتاج موافقة API رسمية على حسابك، وكل منصة ليها شروط. اللي مش متاح بيتحول تلقائيًا لطابور «جاهز للنشر» وبيتنفّذ من جلسات الصفحات عندنا بنفس النص والصورة.</p>
+    <div class="api-table" id="api-table"></div>
+  </section>
+
+  <footer class="foot">
+    <span>مركز النشر — شبكة إتقان</span>
+    <span>المنشورات محفوظة في Firestore · مشروع itqan-ifrs</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

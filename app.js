@@ -164,6 +164,12 @@
 
   function loadQueue() {
     if (state.mode === 'local' || !state.db) { loadLocal(); return; }
+    if (!state.user) {
+      state.queue = [];
+      renderQueue();
+      $('queue-list').innerHTML = '<div class="empty">سجّل الدخول عشان تشوف طابور «جاهز للنشر». الطابور خاص بحسابك.</div>';
+      return;
+    }
     state.db.collection(COLL).orderBy('ts', 'desc').limit(60).onSnapshot(function (snap) {
       var rows = [];
       snap.forEach(function (d) {

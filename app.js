@@ -98,11 +98,13 @@
       area.innerHTML = '<span class="who">' + esc(state.user.email || state.user.displayName || 'داخل') +
         '</span><button class="btn ghost sm" id="btn-logout">خروج</button>';
       $('login-card').hidden = true;
+      $('compose-hint').textContent = 'المنشور بيتحفظ في طابور «جاهز للنشر» والتنفيذ الفعلي بيتم من فريق إتقان.';
       $('btn-logout').onclick = function () { state.auth.signOut(); };
     } else {
       area.innerHTML = '<button class="btn ghost" id="btn-login">تسجيل الدخول</button>';
       $('btn-login').onclick = function () { $('login-card').hidden = false; $('li-email').focus(); };
       $('login-card').hidden = false;
+      $('compose-hint').textContent = 'سجّل الدخول الأول عشان «انشر» يحفظ المنشور في طابور «جاهز للنشر».';
     }
   }
 

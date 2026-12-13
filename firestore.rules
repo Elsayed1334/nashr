@@ -3,11 +3,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===== مركز النشر (شبكة إتقان) =====
-    // طابور المنشورات: قراءة عامة (المحتوى منشور أصلًا على الصفحات)، والكتابة لحسابات الشبكة فقط.
+    // طابور منشورات مركز النشر — للمالك فقط: قراءة وكتابة بحسابات الشبكة المسموحة.
     match /hub_posts/{id} {
-      allow get, list: if true;
+      allow read: if request.auth != null
+        && request.auth.token.email in ['elsayedi870@gmail.com', 'elsayedibrahim1810@gmail.com'];
       allow create: if request.auth != null
-        && request.auth.token.email in ['Elsayedi870@gmail.com', 'Elsayedibrahim1810@gmail.com']
+        && request.auth.token.email in ['elsayedi870@gmail.com', 'elsayedibrahim1810@gmail.com']
         && request.resource.data.keys().hasOnly(['uid', 'by', 'ts', 'text', 'link', 'media', 'mediaType', 'ytTitle', 'ytDesc', 'targets', 'status'])
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 1
@@ -17,10 +18,10 @@ service cloud.firestore {
         && request.resource.data.targets.size() <= 20
         && request.resource.data.ts is int
         && request.resource.data.status in ['queued', 'draft', 'published'];
-      allow update: if request.auth != null && resource.data.uid == request.auth.uid;
-      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && request.auth.token.email in ['elsayedi870@gmail.com', 'elsayedibrahim1810@gmail.com']
+        && resource.data.uid == request.auth.uid;
     }
-
     // ===== نهاية إضافة مركز النشر =====
 
     // Private synced progress (email accounts only, verified email). Unchanged.

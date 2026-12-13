@@ -12,7 +12,8 @@
     instagram: { label: 'انستجرام', limit: 2200, cls: 'ig' },
     tiktok: { label: 'تيك توك', limit: 2200, cls: 'tt' },
     x: { label: 'إكس', limit: 280, cls: 'x' },
-    youtube: { label: 'يوتيوب', limit: 5000, cls: 'yt' }
+    youtube: { label: 'يوتيوب', limit: 5000, cls: 'yt' },
+    linkedin: { label: 'لينكدإن', limit: 3000, cls: 'fb' }
   };
 
   var ACCOUNTS = [
@@ -24,6 +25,7 @@
     { id: 'ig-main', plat: 'instagram', name: 'حساب انستجرام', sub: 'محتاج ربط الحساب', live: false },
     { id: 'tt-main', plat: 'tiktok', name: 'حساب تيك توك', sub: 'محتاج ربط الحساب', live: false },
     { id: 'x-main', plat: 'x', name: 'إكس — Elsayed22764905', sub: 'حساب شخصي', live: true },
+    { id: 'li-main', plat: 'linkedin', name: 'لينكدإن — Elsayed Ibrahim', sub: 'حساب شخصي', live: true },
     { id: 'yt-nour', plat: 'youtube', name: 'قناة نور الله', sub: 'يوتيوب', live: true },
     { id: 'yt-hatstaghreb', plat: 'youtube', name: 'هتستغرب', sub: 'يوتيوب', live: true },
     { id: 'yt-zakirat', plat: 'youtube', name: 'ذاكرة الحضارات', sub: 'لسه بتتفتح', live: false }
@@ -284,7 +286,7 @@
   function renderTargets() {
     var box = $('targets');
     var html = '';
-    var order = ['facebook', 'instagram', 'tiktok', 'x', 'youtube'];
+    var order = ['facebook', 'linkedin', 'instagram', 'tiktok', 'x', 'youtube'];
     order.forEach(function (pl) {
       var list = ACCOUNTS.filter(function (a) { return a.plat === pl; });
       if (!list.length) return;

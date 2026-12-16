@@ -552,6 +552,20 @@
       copyText(JSON.stringify(rows, null, 2));
     };
 
+    /* --- prefill من موقع شريك (اقتباس وغيره) --- */
+    try {
+      var qp = new URLSearchParams(location.search);
+      var pfText = qp.get('text'), pfLink = qp.get('link'), pfImg = qp.get('img'), pfFrom = qp.get('from');
+      if (pfText || pfLink || pfImg) {
+        if (pfText) { $('post-text').value = pfText; state.text = pfText; }
+        if (pfLink) { $('post-link').value = pfLink; state.link = pfLink; }
+        if (pfImg) { $('post-media-url').value = pfImg; setMedia(pfImg, 'image', pfImg); }
+        syncComposer();
+        renderPreview();
+        toast('النص جاهز من ' + (pfFrom || 'موقع شريك') + ' — اختار الصفحات وانشر');
+      }
+    } catch (e) {}
+
     $('btn-publish').disabled = false;
     $('btn-draft').disabled = false;
     if (state.mode === 'local') loadLocal();
